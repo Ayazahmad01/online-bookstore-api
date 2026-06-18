@@ -17,16 +17,19 @@ router.get("/", async (req, res) => {
       filter.genre = { $regex: genre, $options: "i" };
     }
 
+    const pageNumber = Number(page);
+    const limitNumber = Number(limit);
+
     const books = await Book.find(filter)
-      .skip((page - 1) * limit)
-      .limit(Number(limit));
+      .skip((pageNumber - 1) * limitNumber)
+      .limit(limitNumber);
 
     const totalBooks = await Book.countDocuments(filter);
 
     res.status(200).json({
       totalBooks,
-      currentPage: Number(page),
-      totalPages: Math.ceil(totalBooks / limit),
+      currentPage: pageNumber,
+      totalPages: Math.ceil(totalBooks / limitNumber),
       books
     });
   } catch (error) {
@@ -60,7 +63,7 @@ router.post("/", async (req, res) => {
   try {
     const { title, author, genre, price, publishedDate, inStock } = req.body;
 
-    if (!title || !author || !price) {
+    if (!title || !author || price === undefined) {
       return res.status(400).json({
         message: "Title, Author and Price are required"
       });
@@ -90,7 +93,7 @@ router.put("/:id", async (req, res) => {
   try {
     const { title, author, genre, price, publishedDate, inStock } = req.body;
 
-    if (!title || !author || !price) {
+    if (!title || !author || price === undefined) {
       return res.status(400).json({
         message: "Title, Author and Price are required"
       });
